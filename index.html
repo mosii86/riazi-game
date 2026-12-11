@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ماجراجویی ریاضی</title>
+<style>
+:root{--ink:#172554;--blue:#2563eb;--purple:#7c3aed;--green:#16a34a;--gold:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(145deg,#dbeafe,#ede9fe 55%,#fef3c7);color:var(--ink);display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:min(720px,100%);background:#ffffffed;border:1px solid #fff;border-radius:28px;box-shadow:0 18px 55px #1e3a8a22;padding:24px}
+header{text-align:center}
+.logo{font-size:44px}
+h1{margin:4px 0 8px;font-size:clamp(25px,5vw,36px)}
+.sub{color:#64748b;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#eff6ff;border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:#1d4ed8;margin-top:4px}
+.progress{height:11px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:12px 0 22px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#8b5cf6);transition:width .3s}
+.panel{background:#f8fafc;border:1px solid #e2e8f0;border-radius:22px;padding:22px;text-align:center}
+.tag{display:inline-block;background:#ede9fe;color:#6d28d9;padding:7px 13px;border-radius:99px;font-weight:bold;font-size:13px}
+.question{font-size:clamp(23px,5vw,32px);font-weight:bold;line-height:1.7;margin:16px 0}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:15px;padding:15px 12px;font-size:18px;font-weight:bold;transition:transform .12s,filter .12s}
+button:active{transform:scale(.97)}
+.answer{background:#fff;border:2px solid #cbd5e1;color:#1e293b}
+.answer:hover{border-color:#818cf8;background:#eef2ff}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:#dcfce7;border-color:#22c55e;color:#166534}
+.answer.wrong{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.feedback{min-height:32px;margin:16px 0 0;font-weight:bold;line-height:1.7}
+.primary{background:linear-gradient(100deg,#2563eb,#7c3aed);color:white;width:100%;margin-top:16px;box-shadow:0 8px 18px #4f46e533}
+.secondary{background:#e2e8f0;color:#334155;width:100%;margin-top:10px}
+.hidden{display:none!important}
+.footer{text-align:center;color:#64748b;font-size:12px;margin-top:16px}
+@media(max-width:440px){.app{padding:17px}.panel{padding:17px}.answers{gap:9px}.answer{font-size:16px;padding:14px 8px}.stat{padding:9px 5px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+<div class="logo">🧠✨</div>
+<h1>ماجراجویی ریاضی</h1>
+<p class="sub">با حل معماها ستاره جمع کن و مرحله‌به‌مرحله قهرمان ریاضی شو!</p>
+</header>
+<section class="stats">
+<div class="stat">⭐ امتیاز<b id="score">۰</b></div>
+<div class="stat">🏆 مرحله<b id="level">۱ از ۱۰</b></div>
+<div class="stat">❤️ فرصت<b id="lives">۳</b></div>
+</section>
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<section id="start" class="panel">
+<span class="tag">آماده‌ای قهرمان؟</span>
+<div class="question">در این بازی ۱۰ چالش ریاضی داری.</div>
+<p>هر پاسخ درست ۱۰ امتیاز دارد. سه فرصت داری؛ پس با دقت جواب بده!</p>
+<button class="primary" onclick="begin()">شروع ماجراجویی 🚀</button>
+</section>
+
+<section id="game" class="panel hidden">
+<span class="tag" id="topic">جمع و تفریق</span>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button id="next" class="primary hidden" onclick="nextQuestion()">مرحله بعدی ←</button>
+</section>
+
+<section id="end" class="panel hidden">
+<div class="logo" id="endIcon">🏅</div>
+<div class="question" id="endTitle">آفرین!</div>
+<p id="endText"></p>
+<button class="primary" onclick="restart()">بازی دوباره 🔄</button>
+</section>
+<p class="footer">بازی آموزشی ریاضی • مناسب دانش‌آموزان دبستان</p>
+</main>
+<script>
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const qs=[
+{t:"جمع",q:"۲۷ + ۱۵ چند می‌شود؟",a:["۳۲","۴۲","۴۱","۴۳"],c:1,e:"۲۷ + ۱۰ = ۳۷ و ۵ تا دیگر می‌شود ۴۲."},
+{t:"تفریق",q:"۶۰ − ۲۴ چند می‌شود؟",a:["۳۴","۳۶","۴۶","۳۸"],c:1,e:"۶۰ − ۲۰ = ۴۰ و ۴ تا دیگر کم کنیم، ۳۶ می‌ماند."},
+{t:"ضرب",q:"۷ × ۶ چند می‌شود؟",a:["۴۲","۴۸","۳۶","۴۹"],c:0,e:"۷ گروهِ ۶تایی برابر با ۴۲ است."},
+{t:"تقسیم",q:"۳۶ ÷ ۴ چند می‌شود؟",a:["۸","۷","۹","۶"],c:2,e:"چون ۴ × ۹ = ۳۶، پاسخ ۹ است."},
+{t:"ارزش مکانی",q:"در عدد ۵۸۳، رقم ۸ چه ارزشی دارد؟",a:["۸","۸۰","۸۰۰","۵۰"],c:1,e:"۸ در جایگاه دهگان است؛ پس ارزش آن ۸۰ است."},
+{t:"کسرها",q:"کدام کسر نصف را نشان می‌دهد؟",a:["۱/۳","۱/۴","۲/۳","۱/۲"],c:3,e:"نصف یعنی یک قسمت از دو قسمت مساوی: ۱/۲."},
+{t:"هندسه",q:"مربعی چند ضلع مساوی دارد؟",a:["۲","۳","۴","۵"],c:2,e:"مربع چهار ضلع دارد و همه ضلع‌هایش با هم برابرند."},
+{t:"اندازه‌گیری",q:"یک متر چند سانتی‌متر است؟",a:["۱۰","۱۰۰","۱۰۰۰","۵۰"],c:1,e:"هر متر برابر با ۱۰۰ سانتی‌متر است."},
+{t:"الگو",q:"الگو را ادامه بده: ۳، ۶، ۹، ۱۲، ...",a:["۱۴","۱۵","۱۶","۱۸"],c:1,e:"هر بار ۳ تا اضافه می‌شود؛ پس عدد بعدی ۱۵ است."},
+{t:"مسئله",q:"سارا ۳ بسته مداد دارد. در هر بسته ۵ مداد است. روی‌هم چند مداد دارد؟",a:["۸","۱۲","۱۵","۲۰"],c:2,e:"۳ بسته ۵تایی یعنی ۳ × ۵ = ۱۵ مداد."}
+];
+let index=0,score=0,lives=3,locked=false;
+function begin(){document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render()}
+function render(){
+ locked=false;let x=qs[index];
+ document.getElementById('topic').textContent=x.t;
+ document.getElementById('question').textContent=x.q;
+ document.getElementById('level').textContent=fa(index+1)+" از ۱۰";
+ document.getElementById('score').textContent=fa(score);
+ document.getElementById('lives').textContent=fa(lives);
+ document.getElementById('bar').style.width=(index/qs.length*100)+"%";
+ document.getElementById('feedback').textContent="";
+ document.getElementById('next').classList.add('hidden');
+ let wrap=document.getElementById('answers');wrap.innerHTML="";
+ x.a.forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(i,b);wrap.appendChild(b)});
+}
+function choose(i,btn){
+ if(locked)return;locked=true;let x=qs[index],buttons=[...document.querySelectorAll('.answer')];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===x.c)b.classList.add('correct')});
+ if(i===x.c){score+=10;document.getElementById('feedback').textContent="آفرین! پاسخ درست بود. ⭐ "+x.e}
+ else{lives--;btn.classList.add('wrong');document.getElementById('feedback').textContent="اشکالی ندارد! پاسخ درست: "+x.a[x.c]+" — "+x.e}
+ document.getElementById('score').textContent=fa(score);
+ document.getElementById('lives').textContent=fa(lives);
+ document.getElementById('next').textContent=(index===qs.length-1||lives===0)?"دیدن نتیجه 🏁":"مرحله بعدی ←";
+ document.getElementById('next').classList.remove('hidden');
+}
+function nextQuestion(){if(lives===0||index===qs.length-1){finish();return}index++;render()}
+function finish(){
+ document.getElementById('game').classList.add('hidden');document.getElementById('end').classList.remove('hidden');
+ document.getElementById('bar').style.width='100%';
+ let title=score>=80?"قهرمان ریاضی! 🏆":score>=50?"آفرین، تلاش خوبی بود! 🌟":"تلاش خوبی کردی! 💪";
+ document.getElementById('endTitle').textContent=title;
+ document.getElementById('endText').textContent="امتیاز تو: "+fa(score)+" از ۱۰۰. "+(lives===0?"سه فرصتت تمام شد؛ دوباره تمرین کن و رکوردت را بهتر کن!":"همه چالش‌ها را پشت سر گذاشتی. به خودت افتخار کن!");
+}
+function restart(){index=0;score=0;lives=3;document.getElementById('end').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render()}
+</script>
+</body>
+</html>
