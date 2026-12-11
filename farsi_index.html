@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماجراجویی فارسی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fff7ed,#eff6ff);color:#243047;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+.app{width:min(720px,100%);background:#fff;border-radius:24px;padding:24px;box-shadow:0 15px 45px #24304718}
+header{text-align:center}.emoji{font-size:48px}h1{margin:8px 0;color:#7c3aed}p{line-height:1.9}.sub{color:#64748b}
+.stats{display:flex;gap:10px;justify-content:space-between;margin:18px 0;flex-wrap:wrap}.pill{background:#f3e8ff;padding:10px 14px;border-radius:14px;font-weight:bold}
+.track{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;width:0;background:#8b5cf6;transition:.3s}
+.card{background:#fafafa;border:1px solid #e5e7eb;border-radius:18px;padding:20px}
+.tag{color:#7c3aed;font-weight:bold;font-size:14px}.question{font-size:22px;line-height:1.8;margin:12px 0 18px;font-weight:bold}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{border:2px solid #ddd6fe;background:white;border-radius:14px;padding:15px;font-size:17px;font-family:inherit;cursor:pointer;min-height:58px}.answer:hover{background:#f5f3ff}.answer:disabled{cursor:default}.correct{background:#dcfce7!important;border-color:#22c55e!important}.wrong{background:#fee2e2!important;border-color:#ef4444!important}
+.feedback{min-height:54px;margin-top:16px;line-height:1.8;font-weight:bold}.next,.start,.again{background:#7c3aed;color:white;border:0;border-radius:14px;padding:14px 22px;font-size:17px;font-family:inherit;cursor:pointer;margin-top:12px;width:100%}.next:disabled{opacity:.4;cursor:not-allowed}
+.hidden{display:none}.result{text-align:center}.result strong{font-size:34px;color:#7c3aed}
+@media(max-width:520px){.answers{grid-template-columns:1fr}.app{padding:18px}.question{font-size:19px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="emoji">📚✨</div><h1>ماجراجویی در سرزمین فارسی</h1><p class="sub">با پاسخ دادن به پرسش‌ها، ستاره جمع کن و قهرمان واژه‌ها شو!</p></header>
+<section id="intro">
+<div class="card"><h2>آماده‌ای؟ 🌟</h2><p>این بازی ۱۰ مرحله دارد و مهارت‌های واژه‌شناسی، املا، جمله‌سازی، نشانه‌گذاری و درک مطلب را تمرین می‌کنی.</p><p>هر پاسخ درست ۱۰ امتیاز دارد. با دقت بخوان و بهترین گزینه را انتخاب کن.</p><button class="start" onclick="begin()">شروع بازی</button></div>
+</section>
+<section id="game" class="hidden">
+<div class="stats"><span class="pill" id="stage">مرحله ۱ از ۱۰</span><span class="pill" id="score">⭐ امتیاز: ۰</span><span class="pill" id="life">❤️ فرصت: ۳</span></div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<div class="card"><div class="tag" id="topic">واژه‌شناسی</div><div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="next" id="next" onclick="advance()" disabled>مرحله بعدی</button></div>
+</section>
+<section id="result" class="hidden result">
+<div class="emoji">🏆</div><h2>آفرین قهرمان فارسی!</h2><p>امتیاز نهایی تو:</p><strong id="finalScore">۰</strong><p id="message"></p><button class="again" onclick="restart()">بازی دوباره</button>
+</section>
+</main>
+<script>
+const qs=[
+{t:"واژه‌شناسی",q:"هم‌معنی واژهٔ «شاد» کدام است؟",a:["خوشحال","غمگین","خسته","ترسیده"],c:0,e:"شاد و خوشحال هم‌معنی هستند."},
+{t:"مخالف واژه",q:"مخالف واژهٔ «بلند» کدام است؟",a:["دراز","کوتاه","بزرگ","زیبا"],c:1,e:"مخالف بلند، کوتاه است."},
+{t:"املای درست",q:"کدام واژه درست نوشته شده است؟",a:["مسعول","مسئول","مسوولل","مصئول"],c:1,e:"شکل درست نوشتاری این واژه «مسئول» است."},
+{t:"هم‌خانواده",q:"کدام واژه با «علم» هم‌خانواده است؟",a:["عالم","قلم","سلام","علامت"],c:0,e:"علم و عالم از یک خانوادهٔ واژگانی هستند."},
+{t:"جمله‌سازی",q:"کدام گزینه یک جملهٔ کامل است؟",a:["کتاب زیبا","در حیاط","پرنده پرواز می‌کند.","مداد آبی"],c:2,e:"«پرنده پرواز می‌کند» پیام کامل دارد."},
+{t:"نشانه‌گذاری",q:"در پایان جملهٔ پرسشی از کدام نشانه استفاده می‌کنیم؟",a:[".","؟","!","،"],c:1,e:"برای پرسش از علامت سؤال «؟» استفاده می‌کنیم."},
+{t:"درک مطلب",q:"«سارا هر روز به گل‌ها آب می‌دهد تا پژمرده نشوند.» چرا سارا به گل‌ها آب می‌دهد؟",a:["برای چیدن گل‌ها","برای تمیز کردن باغچه","تا گل‌ها پژمرده نشوند","برای بازی کردن"],c:2,e:"پاسخ در خود جمله آمده است: تا گل‌ها پژمرده نشوند."},
+{t:"ترتیب واژه‌ها",q:"کدام ترتیب یک جملهٔ درست می‌سازد؟",a:["رفت مدرسه علی به","علی به مدرسه رفت.","مدرسه علی رفت به","به رفت علی مدرسه"],c:1,e:"ترتیب درست جمله: علی به مدرسه رفت."},
+{t:"جمع واژه",q:"جمع واژهٔ «درخت» کدام است؟",a:["درختان","درختی","درختچه","درختزار"],c:0,e:"«درختان» شکل جمع واژهٔ درخت است."},
+{t:"درک مفهوم",q:"کدام رفتار نشان‌دهندهٔ مهربانی است؟",a:["مسخره کردن دیگران","کمک به دوست نیازمند","پاره کردن کتاب","داد زدن"],c:1,e:"کمک کردن به دوستی که نیاز دارد، رفتاری مهربانانه است."}
+];
+let i=0,score=0,lives=3,locked=false;
+function begin(){document.getElementById('intro').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render()}
+function render(){locked=false;let q=qs[i];document.getElementById('stage').textContent=`مرحله ${i+1} از ${qs.length}`;document.getElementById('score').textContent=`⭐ امتیاز: ${score}`;document.getElementById('life').textContent=`❤️ فرصت: ${lives}`;document.getElementById('bar').style.width=(i/qs.length*100)+'%';document.getElementById('topic').textContent=q.t;document.getElementById('question').textContent=q.q;document.getElementById('feedback').textContent='';document.getElementById('next').disabled=true;document.getElementById('next').textContent=i===qs.length-1?'دیدن نتیجه':'مرحله بعدی';let box=document.getElementById('answers');box.innerHTML='';q.a.forEach((v,n)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(n,b);box.appendChild(b)})}
+function choose(n,btn){if(locked)return;locked=true;let q=qs[i],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,k)=>{b.disabled=true;if(k===q.c)b.classList.add('correct')});if(n===q.c){score+=10;document.getElementById('feedback').textContent='آفرین! پاسخ درست بود. 🌟 '+q.e}else{lives--;btn.classList.add('wrong');document.getElementById('feedback').textContent='این بار درست نبود. پاسخ درست مشخص شده است. '+q.e}document.getElementById('score').textContent=`⭐ امتیاز: ${score}`;document.getElementById('life').textContent=`❤️ فرصت: ${lives}`;document.getElementById('next').disabled=false}
+function advance(){i++;if(i>=qs.length||lives<=0){finish();return}render()}
+function finish(){document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('bar').style.width='100%';document.getElementById('finalScore').textContent=score+' از ۱۰۰';document.getElementById('message').textContent=score>=80?'فوق‌العاده بود! تو قهرمان سرزمین فارسی هستی.':score>=50?'خیلی خوب تلاش کردی؛ با تمرین بیشتر بهتر هم می‌شوی.':'تلاش خوبی کردی! دوباره بازی کن و ستاره‌های بیشتری بگیر.'}
+function restart(){i=0;score=0;lives=3;document.getElementById('result').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render()}
+</script>
+</body></html>
